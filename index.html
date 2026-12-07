@@ -1,0 +1,100 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Random Website Generator</title>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            background: black;
+            color: yellow;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding-top: 100px;
+        }
+        h1 {
+            font-size: 32px;
+        }
+        button {
+            background: black;
+            color: yellow;
+            border: 2px solid yellow;
+            padding: 15px 25px;
+            cursor: pointer;
+            font-size: 18px;
+        }
+        button:hover {
+            background: yellow;
+            color: black;
+        }
+        #website {
+            margin-top: 30px;
+            font-size: 22px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Random Website Generator</h1>
+    <button onclick="generateWebsite()">
+        Get me to a random link
+    </button>
+    <p id="website">Loading dictionary...</p>
+    <script>
+        let words = [];
+        // Load the English dictionary
+        fetch("english_words.txt")
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error("Dictionary not found");
+                }
+                return response.text();
+            })
+            .then(data => {
+                words = data.split(/\r?\n/)
+                    .map(word => word.trim())
+                    .filter(word => /^[a-z]+$/i.test(word));
+                document.getElementById("website").textContent =
+                    words.length.toLocaleString() + " words loaded!";
+            })
+            .catch(error => {
+                document.getElementById("website").textContent =
+                    "Error loading dictionary!";
+            });
+        // Available domain extensions
+        const extensions = [
+            ".com",
+            ".net",
+            ".org"
+        ];
+        function generateWebsite() {
+            if (words.length === 0) {
+                alert("The dictionary hasn't loaded yet!");
+                return;
+            }
+            // Randomly choose one or two words
+            const useTwoWords = Math.random() < 0.5;
+            // Pick the first word
+            const word1 = words[
+                Math.floor(Math.random() * words.length)
+            ];
+            let domain = word1;
+            // Pick a second word 50% of the time
+            if (useTwoWords) {
+                const word2 = words[
+                    Math.floor(Math.random() * words.length)
+                ];
+                domain += word2;
+            }
+            // Pick a random extension
+            const extension = extensions[
+                Math.floor(Math.random() * extensions.length)
+            ];
+            domain += extension;
+            // Display generated domain
+            document.getElementById("website").textContent = domain;
+            // Open website in a new tab
+            window.open("https://" + domain, "_blank");
+        }
+    </script>
+</body>
+</html>
